@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>La familia — gra do nauki</title>
+<style>
+:root{
+  --paper:#f6efe4; --card:#fffaf2; --ink:#2b2118; --muted:#7a6a5a; --line:#e3d6c3;
+  --terra:#c8553d; --saffron:#f2a541; --teal:#2a7f7a; --navy:#23395b;
+  --ok:#3c8d4f; --bad:#c8553d;
+  --f:#c8553d; --m:#2a7f7a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow-x:hidden}
+#app{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+h1,h2,.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+h1{font-size:40px;margin:6px 0 0;letter-spacing:-.5px}
+h1 em{color:var(--terra);font-style:italic}
+h2{font-size:26px;margin:0}
+.sub{color:var(--muted);margin:2px 0 16px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+input{font-size:16px !important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:13px;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--saffron),var(--terra));border-radius:6px;transition:width .4s}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;min-height:112px;
+  display:flex;flex-direction:column;gap:4px;transition:transform .1s}
+.mode:active{transform:scale(.97)}
+.mode .ic{font-size:28px;line-height:1}
+.mode b{font-size:18px}
+.mode small{color:var(--muted);font-size:14px}
+.mode.wide{grid-column:1/-1;background:var(--navy);color:#fff;border-color:var(--navy)}
+.mode.wide small{color:#c9d3e3}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+.top .t{flex:1;font-weight:600}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px;text-align:center}
+.qlabel{color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+.qword{font-size:40px;margin:8px 0 4px;word-break:break-word}
+.qword .art{color:var(--muted);font-size:24px;font-style:italic;margin-right:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.opt{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 10px;font-size:19px;min-height:62px}
+.opt:active{transform:scale(.98)}
+.opt.ok{border-color:var(--ok);background:#e5f2e7}
+.opt.bad{border-color:var(--bad);background:#f8e3de}
+.opt:disabled{cursor:default}
+.fb{min-height:64px;margin-top:14px;text-align:center}
+.fb .msg{font-weight:600}
+.fb .msg.ok{color:var(--ok)} .fb .msg.bad{color:var(--bad)}
+.tip{font-size:14px;color:var(--muted);margin-top:4px}
+.next{display:block;width:100%;margin-top:10px;background:var(--ink);color:#fff;border-radius:14px;padding:14px;font-size:17px}
+.timer{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:-6px 0 14px}
+.timer>i{display:block;height:100%;background:var(--saffron);width:100%}
+.say{background:none;font-size:22px;padding:4px 8px;vertical-align:middle}
+.typebox{display:flex;gap:8px;margin-top:14px}
+.typebox input{flex:1;min-width:0;padding:14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.typebox button{background:var(--ink);color:#fff;border-radius:14px;padding:0 18px}
+.accents{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.accents button{background:#fff;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;font-size:19px}
+/* fiszki */
+.flash{perspective:1000px;height:280px;margin:6px 0 14px}
+.flash .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.flash.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
+.front{background:var(--card);border:1px solid var(--line)}
+.backf{background:var(--navy);color:#fff;transform:rotateY(180deg)}
+.backf .tip{color:#c9d3e3}
+.face .big{font-size:42px}
+.face .hint{color:var(--muted);font-size:14px;margin-top:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-no{background:#f8e3de;color:var(--bad);border-radius:16px;padding:16px;font-size:18px;font-weight:600}
+.btn-yes{background:#e5f2e7;color:var(--ok);border-radius:16px;padding:16px;font-size:18px;font-weight:600}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;background:none;border-radius:9px;padding:8px;font-size:15px}
+.seg button.on{background:var(--ink);color:#fff}
+/* pary */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:#fff;border:2px solid var(--line);border-radius:14px;min-height:74px;padding:8px 6px;font-size:17px;transition:opacity .3s,transform .15s}
+.tile.es{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:19px;font-style:italic;color:var(--navy)}
+.tile.sel{border-color:var(--saffron);background:#fdf1dc}
+.tile.bad{border-color:var(--bad);background:#f8e3de;animation:shake .3s}
+.tile.done{opacity:0;pointer-events:none;transform:scale(.85)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (min-width:560px){.tiles{grid-template-columns:repeat(4,1fr)}}
+/* drzewo */
+.tree{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.tree .ln{stroke:#bfae97;stroke-width:2.5;fill:none}
+.tree .cp{stroke:#bfae97;stroke-width:2.5;stroke-dasharray:4 4}
+.tree circle{stroke:#fff;stroke-width:3}
+.tree .ini{fill:#fff;font:700 20px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.tree .nm{fill:var(--ink);font:600 16px system-ui,sans-serif;text-anchor:middle}
+.tree .ring{fill:none;stroke-width:6}
+.legend{display:flex;gap:14px;justify-content:center;font-size:14px;color:var(--muted);margin:8px 0 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.sentence{font-size:24px;margin:14px 0 0;text-align:center}
+.sentence .blank{display:inline-block;min-width:110px;border-bottom:3px solid var(--saffron);color:var(--terra)}
+/* lista słów */
+.wl{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.wr{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.wr:first-child{border-top:0}
+.wr .es{flex:1;font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:19px}
+.wr .es small{color:var(--muted);font-style:italic}
+.wr .pl{flex:1;color:var(--muted)}
+.lv{display:inline-flex;gap:3px}
+.lv i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.lv i.on{background:var(--terra)}
+.res{text-align:center}
+.res .score{font-size:56px;font-family:"Iowan Old Style",Palatino,Georgia,serif;margin:6px 0}
+.res .grade{display:inline-block;background:var(--navy);color:#fff;border-radius:14px;padding:6px 14px;margin-bottom:8px}
+.mist{text-align:left;margin-top:16px}
+.foot{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
+.reset{background:none;color:var(--muted);text-decoration:underline;font-size:13px}
+.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.06)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ---------- SŁOWNICTWO (z listy „La familia”) ---------- */
+const W=[
+ {id:'abuelo',es:'abuelo',pl:'dziadek',art:'el'},
+ {id:'abuela',es:'abuela',pl:'babcia',art:'la'},
+ {id:'padre',es:'padre',pl:'ojciec',art:'el',tip:'los padres = rodzice'},
+ {id:'madre',es:'madre',pl:'matka',art:'la'},
+ {id:'hijo',es:'hijo',pl:'syn',art:'el',tip:'los hijos = dzieci (synowie i córki)'},
+ {id:'hija',es:'hija',pl:'córka',art:'la'},
+ {id:'hermano',es:'hermano',pl:'brat',art:'el',tip:'los hermanos = rodzeństwo'},
+ {id:'hermana',es:'hermana',pl:'siostra',art:'la'},
+ {id:'tio',es:'tío',pl:'wujek',art:'el',tip:'brat mamy lub taty (też stryj) — zawsze tío'},
+ {id:'tia',es:'tía',pl:'ciocia',art:'la',tip:'siostra mamy lub taty — zawsze tía'},
+ {id:'sobrino',es:'sobrino',pl:'siostrzeniec',art:'el',tip:'syn siostry LUB brata (bratanek) — zawsze sobrino'},
+ {id:'sobrina',es:'sobrina',pl:'siostrzenica',art:'la',tip:'córka siostry LUB brata (bratanica) — zawsze sobrina'},
+ {id:'primo',es:'primo',pl:'kuzyn',art:'el'},
+ {id:'prima',es:'prima',pl:'kuzynka',art:'la'},
+ {id:'nieto',es:'nieto',pl:'wnuk',art:'el'},
+ {id:'nieta',es:'nieta',pl:'wnuczka',art:'la'},
+ {id:'cunado',es:'cuñado',pl:'szwagier',art:'el',tip:'brat żony/męża albo mąż siostry'},
+ {id:'cunada',es:'cuñada',pl:'szwagierka',art:'la',tip:'siostra żony/męża albo żona brata'},
+ {id:'yerno',es:'yerno',pl:'zięć',art:'el',tip:'mąż córki'},
+ {id:'nuera',es:'nuera',pl:'synowa',art:'la',tip:'żona syna'},
+ {id:'suegro',es:'suegro',pl:'teść',art:'el',tip:'ojciec żony lub męża'},
+ {id:'suegra',es:'suegra',pl:'teściowa',art:'la',tip:'matka żony lub męża'},
+ {id:'marido',es:'marido',pl:'mąż',art:'el'},
+ {id:'mujer',es:'mujer',pl:'żona',art:'la',tip:'mujer to też po prostu „kobieta”'}
+];
+const BY={};W.forEach(w=>BY[w.id]=w);
+const PAIRS=[['abuelo','abuela'],['padre','madre'],['hijo','hija'],['hermano','hermana'],['tio','tia'],['sobrino','sobrina'],['primo','prima'],['nieto','nieta'],['cunado','cunada'],['yerno','nuera'],['suegro','suegra'],['marido','mujer']];
+const PARTNER={};PAIRS.forEach(([a,b])=>{PARTNER[a]=b;PARTNER[b]=a});
+
+/* ---------- DRZEWO RODZINY ---------- */
+const P={
+ juan:{n:'Juan',g:'m',x:250,y:50,par:[]},
+ carmen:{n:'Carmen',g:'f',x:390,y:50,par:[]},
+ lucia:{n:'Lucía',g:'f',x:70,y:180,par:[]},
+ pedro:{n:'Pedro',g:'m',x:200,y:180,par:['juan','carmen']},
+ elena:{n:'Elena',g:'f',x:440,y:180,par:['juan','carmen']},
+ marcos:{n:'Marcos',g:'m',x:570,y:180,par:[]},
+ pablo:{n:'Pablo',g:'m',x:80,y:310,par:['pedro','lucia']},
+ sofia:{n:'Sofía',g:'f',x:190,y:310,par:['pedro','lucia']},
+ diego:{n:'Diego',g:'m',x:450,y:310,par:['elena','marcos']},
+ ana:{n:'Ana',g:'f',x:560,y:310,par:['elena','marcos']}
+};
+const SP={juan:'carmen',carmen:'juan',pedro:'lucia',lucia:'pedro',elena:'marcos',marcos:'elena'};
+const par=x=>P[x].par;
+const isPar=(a,b)=>par(b).includes(a);
+const sib=(a,b)=>a!==b&&par(a).length>0&&par(a).join()===par(b).join();
+const gp=(a,b)=>par(b).some(p=>isPar(a,p));
+const tioOf=(a,b)=>par(b).some(p=>sib(a,p)||(!!SP[a]&&sib(SP[a],p)));
+const primoOf=(a,b)=>par(a).some(pa=>par(b).some(pb=>sib(pa,pb)));
+const cunadoOf=(a,b)=>(!!SP[b]&&sib(a,SP[b]))||(!!SP[a]&&sib(SP[a],b));
+const yernoOf=(a,b)=>!!SP[a]&&isPar(b,SP[a]);
+const suegroOf=(a,b)=>!!SP[b]&&isPar(a,SP[b]);
+function rel(a,b){ // a es el/la ___ de b
+ const m=P[a].g==='m';
+ if(SP[a]===b)return m?'marido':'mujer';
+ if(isPar(a,b))return m?'padre':'madre';
+ if(isPar(b,a))return m?'hijo':'hija';
+ if(gp(a,b))return m?'abuelo':'abuela';
+ if(gp(b,a))return m?'nieto':'nieta';
+ if(sib(a,b))return m?'hermano':'hermana';
+ if(tioOf(a,b))return m?'tio':'tia';
+ if(tioOf(b,a))return m?'sobrino':'sobrina';
+ if(primoOf(a,b))return m?'primo':'prima';
+ if(cunadoOf(a,b))return m?'cunado':'cunada';
+ if(yernoOf(a,b))return m?'yerno':'nuera';
+ if(suegroOf(a,b))return m?'suegro':'suegra';
+ return null;
+}
+const RELS=[];
+Object.keys(P).forEach(a=>Object.keys(P).forEach(b=>{if(a!==b){const r=rel(a,b);if(r)RELS.push({a,b,id:r})}}));
+
+/* ---------- POSTĘP ---------- */
+const LS='hisz_familia_v1';
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.lv)return s}catch(e){}return{lv:{},xp:0,best:{},day:'',streak:0}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const lv=id=>S.lv[id]||0;
+const MAX=5;
+function dstr(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function touchDay(){const t=dstr(new Date());if(S.day===t)return;const y=new Date();y.setDate(y.getDate()-1);S.streak=(S.day===dstr(y))?S.streak+1:1;S.day=t}
+function hit(id,ok){S.lv[id]=Math.max(0,Math.min(MAX,lv(id)+(ok?1:-1)));touchDay();save()}
+function mastery(){return Math.round(W.reduce((s,w)=>s+lv(w.id),0)/(W.length*MAX)*100)}
+const masteredCount=()=>W.filter(w=>lv(w.id)>=4).length;
+
+/* ---------- NARZĘDZIA ---------- */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+let TIMER=null,TO=null;
+function clearT(){if(TIMER){clearInterval(TIMER);TIMER=null}if(TO){clearTimeout(TO);TO=null}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickWords(n,pool){pool=pool||W;return pool.map(w=>({w,k:Math.pow(Math.random(),1/Math.pow(MAX+1-lv(w.id),2))})).sort((a,b)=>b.k-a.k).slice(0,n).map(o=>o.w)}
+function distractors(w,n,sameArt){
+ const out=[];const p=PARTNER[w.id];
+ if(p&&!sameArt&&Math.random()<.7)out.push(BY[p]);
+ for(const c of shuffle(W.filter(x=>x.id!==w.id&&(!sameArt||x.art===w.art)))){if(out.length>=n)break;if(!out.includes(c))out.push(c)}
+ return out;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const norm=s=>s.toLowerCase().trim().replace(/^(el|la)\s+/,'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
+const plain=s=>s.toLowerCase().trim().replace(/^(el|la)\s+/,'').replace(/\s+/g,' ');
+function say(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.9;
+ const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('es'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const sayBtn=w=>`<button class="say" data-say="${esc(w.art+' '+w.es)}" aria-label="Wymowa">🔊</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();say(b.dataset.say)}},true);
+const dots=id=>'<span class="lv">'+Array.from({length:MAX},(_,i)=>`<i class="${i<lv(id)?'on':''}"></i>`).join('')+'</span>';
+function topbar(title,right){return `<div class="top"><button class="back" id="back">← Menu</button><div class="t">${title}</div>${right||''}</div>`}
+function bindBack(){const b=$('#back');if(b)b.onclick=()=>menu()}
+
+/* ---------- MENU ---------- */
+function menu(){
+ clearT();
+ const m=mastery();
+ app.innerHTML=`
+ <h1 class="serif">La <em>familia</em></h1>
+ <p class="sub">Rodzina po hiszpańsku · ${W.length} słów z listy</p>
+ <div class="bar"><i style="width:${m}%"></i></div>
+ <div class="stats">
+  <div class="stat"><b>${m}%</b><span>opanowania</span></div>
+  <div class="stat"><b>${masteredCount()}/${W.length}</b><span>słów umiesz</span></div>
+  <div class="stat"><b>${S.streak||0} 🔥</b><span>dni z rzędu · ${S.xp} XP</span></div>
+ </div>
+ <div class="modes">
+  <button class="mode" data-go="cards"><span class="ic">🃏</span><b>Fiszki</b><small>Odwracaj karty, oceniaj, czy wiesz</small></button>
+  <button class="mode" data-go="quiz"><span class="ic">⚡</span><b>Szybki quiz</b><small>15 pytań, 10 s, 3 życia, combo</small></button>
+  <button class="mode" data-go="pairs"><span class="ic">🧩</span><b>Pary</b><small>Połącz słowa na czas</small></button>
+  <button class="mode" data-go="type"><span class="ic">⌨️</span><b>Napisz</b><small>Wpisz słowo po hiszpańsku</small></button>
+  <button class="mode" data-go="tree"><span class="ic">🌳</span><b>Drzewo rodziny</b><small>Kim jest Juan dla Pabla?</small></button>
+  <button class="mode" data-go="words"><span class="ic">📖</span><b>Lista słów</b><small>Wszystkie słowa, wymowa, postęp</small></button>
+  <button class="mode wide" data-go="test"><span class="ic">🏆</span><b>Wielki test</b><small>Wszystkie ${W.length} słów, każde raz, wszystkie typy pytań i ocena na koniec</small></button>
+ </div>
+ <p class="foot">Postęp zapisuje się w tej przeglądarce. <button class="reset" id="reset">Wyzeruj postęp</button></p>`;
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({cards,quiz:quickQuiz,pairs,type:typeMode,tree:treeMode,words,test:bigTest})[b.dataset.go]());
+ $('#reset').onclick=()=>{if(confirm('Wyzerować cały postęp?')){S={lv:{},xp:0,best:{},day:'',streak:0};save();menu()}};
+ window.scrollTo(0,0);
+}
+
+/* ---------- FISZKI ---------- */
+let cardDir='es';
+function cards(){
+ clearT();
+ const deck=shuffle(W.slice()).sort((a,b)=>lv(a.id)-lv(b.id));
+ let know=0,total=deck.length,flipped=false;const miss=new Set();
+ function draw(){
+  if(!deck.length)return result({title:'Fiszki',correct:know,total:know+miss.size,xp:know*2,miss:[...miss].map(id=>BY[id]),again:cards,noScore:true});
+  const w=deck[0];flipped=false;
+  const front=cardDir==='es'?`<div class="big serif"><span style="color:var(--muted);font-size:26px;font-style:italic">${w.art} </span>${esc(w.es)}</div>${sayBtn(w)}`:`<div class="big">${esc(w.pl)}</div>`;
+  const back=cardDir==='es'?`<div class="big">${esc(w.pl)}</div>`:`<div class="big serif"><span style="opacity:.7;font-size:26px;font-style:italic">${w.art} </span>${esc(w.es)}</div>${sayBtn(w)}`;
+  app.innerHTML=topbar('Fiszki',`<span class="pill">zostało ${deck.length}</span>`)+`
+  <div class="seg"><button data-d="es" class="${cardDir==='es'?'on':''}">ES → PL</button><button data-d="pl" class="${cardDir==='pl'?'on':''}">PL → ES</button></div>
+  <div class="flash" id="fl"><div class="in">
+   <div class="face front">${front}<div class="hint">dotknij, aby odwrócić</div></div>
+   <div class="face backf">${back}${w.tip?`<div class="tip">${esc(w.tip)}</div>`:''}</div>
+  </div></div>
+  <div id="ctrl" style="visibility:hidden" class="row2"><button class="btn-no" id="no">✗ Nie wiem</button><button class="btn-yes" id="yes">✓ Wiem</button></div>
+  <div style="text-align:center;margin-top:12px">${dots(w.id)}</div>`;
+  bindBack();
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{cardDir=b.dataset.d;draw()});
+  $('#fl').onclick=()=>{flipped=!flipped;$('#fl').classList.toggle('flip',flipped);$('#ctrl').style.visibility='visible';if(flipped&&cardDir==='pl')say(w.art+' '+w.es)};
+  $('#no').onclick=()=>{hit(w.id,false);miss.add(w.id);deck.shift();deck.splice(Math.min(3,deck.length),0,w);draw()};
+  $('#yes').onclick=()=>{hit(w.id,true);if(!miss.has(w.id))know++;deck.shift();S.xp+=2;save();draw()};
+  if(cardDir==='es')say(w.art+' '+w.es);
+ }
+ draw();
+}
+
+/* ---------- SILNIK PYTAŃ ---------- */
+function qChoice(w,dir){return{type:dir,w}}
+function qType(w){return{type:'type',w}}
+function qTree(w){const opts=RELS.filter(r=>r.id===w.id);const r=opts[Math.floor(Math.random()*opts.length)];return{type:'tree',w,a:r.a,b:r.b}}
+
+function runQuiz(cfg){
+ // cfg: {title, qs, timer, lives, grade}
+ let i=0,score=0,combo=0,lives=cfg.lives||0,correct=0,xp=0;const miss=[];
+ next();
+ function next(){
+  clearT();
+  if(i>=cfg.qs.length||(cfg.lives&&lives<=0))return result({title:cfg.title,correct,total:i,score,xp,miss,grade:cfg.grade,again:cfg.again,lost:cfg.lives&&lives<=0});
+  draw(cfg.qs[i]);
+ }
+ function head(){
+  const hearts=cfg.lives?`<span class="pill">${'❤️'.repeat(lives)}${'🤍'.repeat(cfg.lives-lives)}</span>`:'';
+  return topbar(cfg.title,`<span class="pill">${i+1}/${cfg.qs.length}</span>${hearts}<span class="pill">${score} pkt${combo>=3?' · x'+mult():''}</span>`);
+ }
+ const mult=()=>combo>=6?3:combo>=3?2:1;
+ function draw(q){
+  const w=q.w;let body='';
+  if(q.type==='es2pl'||q.type==='pl2es'){
+   const opts=shuffle([w,...distractors(w,3,false)]);
+   body=`<div class="qcard"><div class="qlabel">${q.type==='es2pl'?'Co to znaczy?':'Jak to jest po hiszpańsku?'}</div>
+    <div class="qword ${q.type==='es2pl'?'serif':''}">${q.type==='es2pl'?`<span class="art">${w.art}</span>${esc(w.es)}`:esc(w.pl)}</div>${q.type==='es2pl'?sayBtn(w):''}</div>
+    <div class="opts">${opts.map(o=>`<button class="opt ${q.type==='pl2es'?'serif':''}" data-id="${o.id}">${q.type==='es2pl'?esc(o.pl):esc(o.art+' '+o.es)}</button>`).join('')}</div>`;
+  }else if(q.type==='type'){
+   body=`<div class="qcard"><div class="qlabel">Napisz po hiszpańsku</div><div class="qword">${esc(w.pl)}</div>
+    <div class="typebox"><input id="ans" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" lang="es" placeholder="np. abuelo"><button id="ok">OK</button></div>
+    <div class="accents">${['á','é','í','ó','ú','ñ'].map(c=>`<button data-acc="${c}">${c}</button>`).join('')}</div></div>`;
+  }else if(q.type==='tree'){
+   const opts=shuffle([w,...distractors(w,3,true)]);
+   body=`${treeSvg(q.a,q.b)}
+    <div class="legend"><span><span class="dot" style="background:var(--saffron)"></span>kto</span><span><span class="dot" style="background:var(--navy)"></span>dla kogo</span></div>
+    <div class="sentence serif"><b>${P[q.a].n}</b> es <span class="blank">&nbsp;?&nbsp;</span> de <b>${P[q.b].n}</b>.</div>
+    <div class="opts">${opts.map(o=>`<button class="opt serif" data-id="${o.id}">${esc(o.art+' '+o.es)}</button>`).join('')}</div>`;
+  }
+  app.innerHTML=head()+(cfg.timer?`<div class="timer"><i id="tb"></i></div>`:'')+body+`<div class="fb" id="fb"></div>`;
+  bindBack();
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(q,b.dataset.id===w.id,b));
+  if(q.type==='type'){
+   const inp=$('#ans');setTimeout(()=>inp.focus(),50);
+   const submit=()=>{const v=inp.value;if(!v.trim())return;answer(q,norm(v)===norm(w.es),null,v)};
+   $('#ok').onclick=submit;inp.onkeydown=e=>{if(e.key==='Enter')submit()};
+   app.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const s=inp.selectionStart??inp.value.length,e=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+b.dataset.acc+inp.value.slice(e);inp.focus();inp.setSelectionRange(s+1,s+1)});
+  }
+  if(cfg.timer){
+   const t0=Date.now(),T=cfg.timer*1000;
+   TIMER=setInterval(()=>{const left=Math.max(0,1-(Date.now()-t0)/T);const tb=$('#tb');if(tb)tb.style.width=(left*100)+'%';if(left<=0){clearT();answer(q,false,null,null,true)}},80);
+  }
+ }
+ function answer(q,ok,btn,typed,timeout){
+  clearT();
+  const w=q.w;
+  app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.id===w.id)b.classList.add('ok')});
+  if(btn&&!ok)btn.classList.add('bad');
+  const inp=$('#ans');if(inp){inp.disabled=true;$('#ok').disabled=true}
+  hit(w.id,ok);
+  if(ok){correct++;combo++;const g=10*mult();score+=g;xp+=3}
+  else{combo=0;if(cfg.lives)lives--;if(!miss.includes(w))miss.push(w)}
+  let msg='';
+  if(ok){
+   msg=`<div class="msg ok">${['¡Muy bien!','¡Perfecto!','¡Bravo!','¡Exacto!'][Math.floor(Math.random()*4)]}${combo>=3?' 🔥 combo '+combo:''}</div>`;
+   if(q.type==='type'&&plain(typed)!==w.es)msg+=`<div class="tip">Pisownia: <b>${esc(w.es)}</b> — pamiętaj o akcencie/ñ</div>`;
+  }else{
+   msg=`<div class="msg bad">${timeout?'Czas minął!':'Nie tym razem.'}</div><div>Poprawnie: <b class="serif">${esc(w.art+' '+w.es)}</b> = ${esc(w.pl)} ${sayBtn(w)}</div>`;
+  }
+  if(q.type==='tree')msg+=`<div class="tip serif" style="font-size:16px;color:var(--ink)">${P[q.a].n} es ${w.art} <b>${esc(w.es)}</b> de ${P[q.b].n} · ${esc(w.es)} = ${esc(w.pl)}</div>`;
+  if(w.tip&&(!ok||q.type==='tree'))msg+=`<div class="tip">💡 ${esc(w.tip)}</div>`;
+  const fb=$('#fb');fb.innerHTML=msg;fb.classList.add('pop');
+  if(ok)say(w.art+' '+w.es);
+  i++;
+  if(ok&&q.type!=='tree'){TO=setTimeout(next,1000)}
+  else{fb.insertAdjacentHTML('beforeend',`<button class="next" id="nx">Dalej →</button>`);$('#nx').onclick=next;$('#nx').focus()}
+ }
+}
+
+function quickQuiz(){runQuiz({title:'Szybki quiz',timer:10,lives:3,qs:pickWords(15).map(w=>qChoice(w,Math.random()<.5?'es2pl':'pl2es')),again:quickQuiz})}
+function typeMode(){runQuiz({title:'Napisz',qs:pickWords(10).map(qType),again:typeMode})}
+function treeMode(){runQuiz({title:'Drzewo rodziny',qs:pickWords(10).map(qTree),again:treeMode})}
+function bigTest(){const t=['es2pl','pl2es','type','tree'];runQuiz({title:'Wielki test',grade:true,qs:shuffle(W.slice()).map((w,k)=>{const ty=t[k%4];return ty==='type'?qType(w):ty==='tree'?qTree(w):qChoice(w,ty)}),again:bigTest})}
+
+/* ---------- SVG DRZEWA ---------- */
+function treeSvg(a,b){
+ const L=(x1,y1,x2,y2,c)=>`<line class="${c||'ln'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+ let s=`<svg class="tree" viewBox="0 0 640 372" role="img" aria-label="Drzewo rodziny">`;
+ s+=L(280,50,360,50,'cp')+L(320,50,320,115)+L(200,115,440,115)+L(200,115,200,150)+L(440,115,440,150);
+ s+=L(100,180,170,180,'cp')+L(135,180,135,245)+L(80,245,190,245)+L(80,245,80,280)+L(190,245,190,280);
+ s+=L(470,180,540,180,'cp')+L(505,180,505,245)+L(450,245,560,245)+L(450,245,450,280)+L(560,245,560,280);
+ for(const k in P){const p=P[k];
+  s+=`<circle cx="${p.x}" cy="${p.y}" r="28" fill="${p.g==='m'?'var(--m)':'var(--f)'}"/>`;
+  if(k===a)s+=`<circle class="ring" cx="${p.x}" cy="${p.y}" r="35" stroke="var(--saffron)"/>`;
+  if(k===b)s+=`<circle class="ring" cx="${p.x}" cy="${p.y}" r="35" stroke="var(--navy)"/>`;
+  s+=`<text class="ini" x="${p.x}" y="${p.y}">${p.n[0]}</text><text class="nm" x="${p.x}" y="${p.y+52}">${p.n}</text>`;
+ }
+ return s+'</svg>';
+}
+
+/* ---------- PARY ---------- */
+function pairs(){
+ clearT();
+ const N=6;const ws=pickWords(N);
+ const tiles=shuffle(ws.flatMap(w=>[{id:w.id,l:'es',t:w.es},{id:w.id,l:'pl',t:w.pl}]));
+ let sel=null,done=0,errors=0;const t0=Date.now();const missSet=new Set();
+ app.innerHTML=topbar('Pary',`<span class="pill" id="clk">0 s</span><span class="pill" id="err">błędy: 0</span>`)+
+  `<p class="sub" style="margin-top:0">Połącz słowo hiszpańskie z polskim.</p><div class="tiles">${tiles.map((t,k)=>`<button class="tile ${t.l}" data-k="${k}">${esc(t.t)}</button>`).join('')}</div>`;
+ bindBack();
+ TIMER=setInterval(()=>{const c=$('#clk');if(c)c.textContent=Math.floor((Date.now()-t0)/1000)+' s'},250);
+ app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
+  const t=tiles[+b.dataset.k];
+  if(!sel){sel={t,b};b.classList.add('sel');if(t.l==='es')say(BY[t.id].art+' '+BY[t.id].es);return}
+  if(sel.b===b){b.classList.remove('sel');sel=null;return}
+  if(sel.t.l===t.l){sel.b.classList.remove('sel');sel={t,b};b.classList.add('sel');if(t.l==='es')say(BY[t.id].art+' '+BY[t.id].es);return}
+  if(sel.t.id===t.id){
+   const a=sel.b;a.classList.remove('sel');a.classList.add('done');b.classList.add('done');sel=null;done++;
+   if(!missSet.has(t.id))hit(t.id,true);
+   if(done===N){clearT();const sec=Math.round((Date.now()-t0)/1000);const best=S.best.pairs;const rec=!best||sec<best;if(rec)S.best.pairs=sec;
+    const gain=Math.max(5,30-errors*3);S.xp+=gain;save();
+    setTimeout(()=>result({title:'Pary',correct:N,total:N,xp:gain,extra:`${sec} s · błędy: ${errors}${rec?' · 🏅 nowy rekord!':' · rekord: '+best+' s'}`,miss:[...missSet].map(id=>BY[id]),again:pairs,noScore:true}),350)}
+  }else{
+   errors++;const a=sel.b;[a,b].forEach(x=>{x.classList.remove('sel');x.classList.add('bad')});
+   const esId=sel.t.l==='es'?sel.t.id:t.id;if(!missSet.has(esId)){missSet.add(esId);hit(esId,false)}
+   sel=null;$('#err').textContent='błędy: '+errors;setTimeout(()=>{a.classList.remove('bad');b.classList.remove('bad')},400);
+  }
+ });
+}
+
+/* ---------- LISTA SŁÓW ---------- */
+function words(){
+ clearT();
+ app.innerHTML=topbar('Lista słów',`<span class="pill">${masteredCount()}/${W.length}</span>`)+
+ `<div class="wl">${W.map(w=>`<div class="wr"><span class="es"><small>${w.art}</small> ${esc(w.es)}</span><span class="pl">${esc(w.pl)}${w.tip?`<div class="tip" style="margin:0;font-size:12px">${esc(w.tip)}</div>`:''}</span>${dots(w.id)}${sayBtn(w)}</div>`).join('')}</div>
+ <p class="foot">Kropki = poziom opanowania (5 = pewniak). Słowo z 4+ kropkami liczy się jako „umiesz”.</p>`;
+ bindBack();window.scrollTo(0,0);
+}
+
+/* ---------- WYNIK ---------- */
+function gradeOf(p){return p>=95?'celujący (6)':p>=85?'bardzo dobry (5)':p>=70?'dobry (4)':p>=55?'dostateczny (3)':p>=40?'dopuszczający (2)':'niedostateczny (1)'}
+function result(r){
+ clearT();
+ if(!r.noScore){S.xp+=r.xp||0;save()}
+ const pct=r.total?Math.round(r.correct/r.total*100):0;
+ app.innerHTML=topbar(r.title)+`<div class="qcard res">
+  <div class="qlabel">${r.lost?'Koniec żyć!':'Koniec rundy'}</div>
+  <div class="score">${r.correct}/${r.total}</div>
+  ${r.grade?`<div class="grade">${pct}% · ${gradeOf(pct)}</div>`:''}
+  ${r.extra?`<div>${r.extra}</div>`:''}
+  <div class="tip">+${r.xp||0} XP · opanowanie całej listy: ${mastery()}%</div>
+ </div>
+ ${r.miss&&r.miss.length?`<div class="mist"><h2 style="font-size:20px;margin:0 0 8px">Do powtórki</h2><div class="wl">${r.miss.map(w=>`<div class="wr"><span class="es"><small>${w.art}</small> ${esc(w.es)}</span><span class="pl">${esc(w.pl)}</span>${sayBtn(w)}</div>`).join('')}</div></div>`:''}
+ <div class="row2" style="margin-top:16px"><button class="next" id="again" style="background:var(--terra)">Jeszcze raz</button><button class="next" id="home">Menu</button></div>`;
+ bindBack();
+ $('#again').onclick=r.again||(()=>cards());
+ $('#home').onclick=menu;
+ window.scrollTo(0,0);
+}
+
+if(window.speechSynthesis)speechSynthesis.getVoices();
+menu();
+</script>
+</body>
+</html>
